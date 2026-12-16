@@ -63,7 +63,7 @@ input{font:inherit;background:#0F0C10;border:1px solid #2E222E;color:var(--ink);
   <div id="stage"><button class="nav" id="prev" aria-label="Previous">‹</button><img id="big" alt=""><button class="nav" id="next" aria-label="Next">›</button></div>
   <div id="bar"><input id="cap" aria-label="Caption"><input id="dt" type="date" aria-label="Date"><button class="btn ghost" id="del" hidden>Delete</button><button class="btn" id="close">Close</button></div>
 </div>
-<div id="ad" hidden><div class="box"><h3>Sign in to add photos</h3><label>Email<input id="em" type="email" autocomplete="email"></label><label>Password<input id="pw" type="password" autocomplete="current-password"></label><p class="err" id="ae"></p><div class="row"><button class="btn ghost" id="ac">Cancel</button><button class="btn" id="ago">Sign in</button></div></div></div>
+<div id="ad" hidden><div class="box"><h3>Sign in to view the gallery</h3><label>Email<input id="em" type="email" autocomplete="email"></label><label>Password<input id="pw" type="password" autocomplete="current-password"></label><p class="err" id="ae"></p><div class="row"><button class="btn ghost" id="ac">Cancel</button><button class="btn" id="ago">Sign in</button></div></div></div>
 <div id="drop" hidden>Drop photos to add them</div>
 <div id="note" role="status"></div>
 <input type="file" id="f" accept="image/*" multiple hidden>
@@ -72,7 +72,7 @@ const $=s=>document.querySelector(s);
 /* Same Firebase project as Paisa. These values are safe to be public; the Firestore rules decide who can change things. */
 const FB={apiKey:'AIzaSyDw-1pBBV6VzH_NEANgr-xi7nQ9aiGApZY',authDomain:'paisa-c6cb1.firebaseapp.com',projectId:'paisa-c6cb1',appId:'1:165339228689:web:4af86a8150ababc70f9fb0'};
 firebase.initializeApp(FB);const auth=firebase.auth(),fs=firebase.firestore();
-let photos=[],view='grid',list=[],curId=null,user=null,noteT,dragN=0;const fullCache={};
+let photos=[],view='grid',list=[],curId=null,user=null,noteT,dragN=0,unsub=null;const fullCache={};
 const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 const nice=s=>new Date(s+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
@@ -103,6 +103,7 @@ async function addFiles(files){
 }
 
 function render(){
+  if(!user){$('#meta').textContent='Private gallery';$('#main').innerHTML='<div class="empty"><h2 class="glow">Private.</h2><p>Sign in to see the photos.</p><button class="btn" id="lk">Sign in</button></div>';return}
   const asc=view==='story',s=[...photos].sort((a,b)=>asc?a.date.localeCompare(b.date)||a.t-b.t:b.date.localeCompare(a.date)||b.t-a.t);list=s;
   $('#meta').textContent=photos.length?photos.length+' frame'+(photos.length>1?'s':'')+' · since '+nice(photos.map(p=>p.date).sort()[0]):'No frames yet';
   if(!photos.length){$('#main').innerHTML='<div class="empty"><h2 class="glow">Nothing here yet.</h2><p>'+(user?'Add the first photos.':'Sign in to add the first photos.')+'</p></div>';return}
@@ -126,7 +127,7 @@ function open(id){
 }
 function shut(){$('#lb').hidden=true;document.body.style.overflow='';curId=null}
 const step=n=>{const i=list.findIndex(x=>x.id===curId);if(i>=0&&list.length)open(list[(i+n+list.length)%list.length].id)};
-$('#main').addEventListener('click',e=>{const t=e.target.closest('[data-id]');if(t)open(t.dataset.id)});
+$('#main').addEventListener('click',e=>{if(e.target.closest('#lk')){$('#ad').hidden=false;return}const t=e.target.closest('[data-id]');if(t)open(t.dataset.id)});
 $('#main').addEventListener('keydown',e=>{if(e.key==='Enter'){const t=e.target.closest('[data-id]');if(t)open(t.dataset.id)}});
 $('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);$('#close').onclick=shut;
 $('#cap').onchange=e=>{if(user&&curId)fs.collection('photos').doc(curId).update({cap:e.target.value.trim()}).catch(fail)};
@@ -144,7 +145,10 @@ $('#auth').onclick=()=>{if(user){auth.signOut();return}$('#ae').textContent='';$
 $('#ac').onclick=()=>$('#ad').hidden=true;
 const login=()=>{$('#ae').textContent='';auth.signInWithEmailAndPassword($('#em').value.trim(),$('#pw').value).then(()=>{$('#ad').hidden=true;$('#pw').value=''}).catch(()=>$('#ae').textContent='Wrong email or password.')};
 $('#ago').onclick=login;$('#pw').onkeydown=e=>{if(e.key==='Enter')login()};
-auth.onAuthStateChanged(u=>{user=u;ui();render();if(!$('#lb').hidden&&curId)open(curId)});
+auth.onAuthStateChanged(u=>{user=u;ui();
+  if(u){$('#ad').hidden=true;$('#ac').hidden=false;feed()}
+  else{if(unsub){unsub();unsub=null}photos=[];shut();render();$('#ae').textContent='';$('#ad').hidden=false;$('#ac').hidden=true}
+});
 
 /* Add photos, view toggle, drag and drop */
 $('#add').onclick=()=>$('#f').click();
@@ -155,11 +159,14 @@ addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;$('#drop').hidden=true}
 addEventListener('dragover',e=>{if(user)e.preventDefault()});
 addEventListener('drop',e=>{if(!user)return;e.preventDefault();dragN=0;$('#drop').hidden=true;addFiles(e.dataTransfer.files)});
 
-/* Live shared gallery: everyone sees the same photos, updated as they change */
-fs.collection('photos').onSnapshot(snap=>{
-  photos=snap.docs.map(d=>({id:d.id,...d.data()}));render();
-  if(!$('#lb').hidden&&!photos.some(p=>p.id===curId))shut();
-},()=>{note('Could not load the gallery. Check your connection.');render()});
+/* Live shared gallery: starts after sign-in, so only approved accounts can load photos */
+function feed(){
+  if(unsub)unsub();
+  unsub=fs.collection('photos').onSnapshot(snap=>{
+    photos=snap.docs.map(d=>({id:d.id,...d.data()}));render();
+    if(!$('#lb').hidden&&!photos.some(p=>p.id===curId))shut();
+  },()=>{note('Could not load the gallery. Is this account on the allowed list?');render()});
+}
 </script>
 </body>
 </html>
