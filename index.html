@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Frames — our photo story</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060507">
+<meta name="color-scheme" content="dark">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;--bg:#060507;--ink:#F4EEF3;--mut:#8E7F8D;--line:#261B26;--mag:#E0189A;--neon:#FF3DC8;--ghost:#FF4A5F;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;color:var(--ink);font:400 16px/1.5 'Hanken Grotesk',system-ui,sans-serif;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+ background:radial-gradient(60vw 40vh at 0 0,rgba(224,24,154,.14),transparent 70%),radial-gradient(50vw 40vh at 100% 100%,rgba(255,74,95,.10),transparent 70%),var(--bg)}
+.glow{color:#fff;text-shadow:0 0 2px #fff,0 0 10px rgba(255,74,95,.9),0 0 30px rgba(255,61,200,.55)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:rgba(6,5,7,.92);backdrop-filter:blur(8px);display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;padding:18px 28px 14px;border-bottom:1px solid transparent;border-image:linear-gradient(90deg,var(--mag),var(--ghost),transparent) 1;box-shadow:0 1px 14px -4px rgba(255,61,200,.5)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+h1{font:800 clamp(34px,7vw,76px)/.95 Syne,Impact,sans-serif;text-transform:uppercase;margin:0;letter-spacing:-.01em}
+#meta{margin:8px 0 0;color:var(--mut);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.seg{display:flex;border:1px solid var(--line)}.seg button{border:0;background:none;color:var(--mut);font:700 13px Syne,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:10px 16px;cursor:pointer}.seg .on{color:#fff;background:rgba(224,24,154,.28);text-shadow:0 0 8px var(--ghost)}
+.btn{border:1px solid var(--mag);background:var(--mag);color:#fff;font:700 13px Syne,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:11px 18px;cursor:pointer;transition:box-shadow .2s}
+.btn:hover{box-shadow:0 0 0 1px #fff,0 0 14px rgba(255,74,95,.8),0 0 34px rgba(255,61,200,.5)}.btn.ghost{background:none;border-color:var(--line);color:var(--ink)}.btn[hidden]{display:none}
+button:focus-visible,input:focus-visible,figure:focus-visible{outline:2px solid var(--neon);outline-offset:2px}
+main{padding:6px 28px 90px;max-width:1500px;margin:0 auto}
+section h2{font:800 clamp(26px,5vw,48px)/1 Syne,sans-serif;text-transform:uppercase;display:flex;align-items:baseline;gap:14px;margin:46px 0 16px}
+section h2 span{color:var(--neon);text-shadow:0 0 12px rgba(255,61,200,.7)}section h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--mag),transparent)}
+.mas{columns:3 260px;column-gap:10px}
+figure{margin:0 0 10px;break-inside:avoid;position:relative;cursor:pointer;background:var(--line);transition:box-shadow .25s}
+figure:hover,figure:focus-visible{box-shadow:0 0 0 1px #fff,0 0 12px 2px rgba(255,74,95,.75),0 0 38px rgba(224,24,154,.45)}
+img{width:100%;height:auto;display:block;opacity:0;transition:opacity .4s}img.ok{opacity:1}
+figcaption{position:absolute;left:0;right:0;bottom:0;padding:28px 12px 9px;background:linear-gradient(transparent,rgba(0,0,0,.8));font-size:14px;opacity:0;transition:opacity .2s}
+figure:hover figcaption,figure:focus-visible figcaption{opacity:1}@media(hover:none){figcaption{opacity:1}}
+article{max-width:900px;margin:0 auto 64px}article img{cursor:pointer}article .fr{transition:box-shadow .25s}article .fr:hover{box-shadow:0 0 0 1px #fff,0 0 14px 2px rgba(255,74,95,.7),0 0 44px rgba(224,24,154,.4)}
+.cap{display:flex;gap:18px;padding-top:12px}.cap time{font:700 13px Syne,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--ghost);text-shadow:0 0 10px rgba(255,74,95,.6);white-space:nowrap;padding-top:6px}.cap p{margin:0;font-size:19px}
+.empty{text-align:center;padding:14vh 0}.empty h2{font:800 clamp(38px,9vw,92px)/.95 Syne,sans-serif;text-transform:uppercase;margin:0 0 14px}.empty p{color:var(--mut);margin:0 0 22px}
+#lb{position:fixed;inset:0;z-index:30;background:rgba(4,3,5,.96);display:grid;grid-template-rows:1fr auto;padding-top:env(safe-area-inset-top,0px)}
+[hidden]{display:none!important}
+#stage{position:relative;min-height:0;display:flex;align-items:center;justify-content:center;padding:16px 56px}
+#stage img{opacity:1;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;box-shadow:0 0 0 1px rgba(255,255,255,.85),0 0 18px rgba(255,74,95,.55),0 0 60px rgba(224,24,154,.35)}
+.nav{position:absolute;top:50%;transform:translateY(-50%);border:0;background:none;color:#fff;font-size:40px;padding:12px;cursor:pointer;text-shadow:0 0 12px var(--ghost)}#prev{left:4px}#next{right:4px}
+#bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 20px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+input{font:inherit;background:#0F0C10;border:1px solid #2E222E;color:var(--ink);padding:9px 12px;width:100%}#bar input{width:auto}#cap{flex:1;min-width:200px}#cap[readonly]{border-color:transparent;background:none;font-size:18px}#dt:disabled{opacity:.6}
+#ad,#drop{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(4,3,5,.85);padding:16px}
+#ad .box{background:#0F0C10;border:1px solid var(--mag);box-shadow:0 0 30px rgba(224,24,154,.4);padding:22px;width:100%;max-width:380px}#ad h3{font:800 20px Syne,sans-serif;text-transform:uppercase;margin:0 0 14px}
+#ad label{display:block;color:var(--mut);font-size:14px;margin-bottom:12px}#ad label input{margin-top:4px}.err{color:var(--ghost);font-size:14px;min-height:20px;margin:0 0 8px}.row{display:flex;gap:10px;justify-content:flex-end}
+#drop{font:800 clamp(28px,6vw,56px) Syne,sans-serif;text-transform:uppercase;border:3px dashed var(--neon);margin:12px;color:#fff;text-shadow:0 0 14px var(--ghost)}
+#note{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#fff;color:#111;padding:9px 16px;font-size:14px;z-index:60;box-shadow:0 0 20px rgba(255,74,95,.7)}#note:empty{display:none}
+@media(max-width:600px){header,main{padding-left:16px;padding-right:16px}#stage{padding:8px}.nav{font-size:30px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+<header>
+  <div><h1 class="glow" id="t">Us, mostly.</h1><p id="meta"></p></div>
+  <div class="ctl"><div class="seg"><button data-v="grid" class="on">Grid</button><button data-v="story">Story</button></div><button class="btn" id="add" hidden>+ Add photos</button><button class="btn ghost" id="auth">Sign in</button></div>
+</header>
+<main id="main"></main>
+<div id="lb" hidden>
+  <div id="stage"><button class="nav" id="prev" aria-label="Previous">‹</button><img id="big" alt=""><button class="nav" id="next" aria-label="Next">›</button></div>
+  <div id="bar"><input id="cap" aria-label="Caption"><input id="dt" type="date" aria-label="Date"><button class="btn ghost" id="del" hidden>Delete</button><button class="btn" id="close">Close</button></div>
+</div>
+<div id="ad" hidden><div class="box"><h3>Sign in to add photos</h3><label>Email<input id="em" type="email" autocomplete="email"></label><label>Password<input id="pw" type="password" autocomplete="current-password"></label><p class="err" id="ae"></p><div class="row"><button class="btn ghost" id="ac">Cancel</button><button class="btn" id="ago">Sign in</button></div></div></div>
+<div id="drop" hidden>Drop photos to add them</div>
+<div id="note" role="status"></div>
+<input type="file" id="f" accept="image/*" multiple hidden>
+<script>
+const $=s=>document.querySelector(s);
+/* Same Firebase project as Paisa. These values are safe to be public; the Firestore rules decide who can change things. */
+const FB={apiKey:'AIzaSyDw-1pBBV6VzH_NEANgr-xi7nQ9aiGApZY',authDomain:'paisa-c6cb1.firebaseapp.com',projectId:'paisa-c6cb1',appId:'1:165339228689:web:4af86a8150ababc70f9fb0'};
+firebase.initializeApp(FB);const auth=firebase.auth(),fs=firebase.firestore();
+let photos=[],view='grid',list=[],curId=null,user=null,noteT,dragN=0;const fullCache={};
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const nice=s=>new Date(s+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const note=m=>{$('#note').textContent=m;clearTimeout(noteT);noteT=setTimeout(()=>$('#note').textContent='',4000)};
+const fail=e=>note(e&&e.code==='permission-denied'?'This account isn’t allowed to change the gallery.':'Something went wrong. Please try again.');
+
+/* Each photo = a small preview document (photos) + one bigger document (full), both in Firestore. */
+function enc(bm,max,q,limit){
+  const k=Math.min(1,max/Math.max(bm.width,bm.height)),w=Math.round(bm.width*k),h=Math.round(bm.height*k),c=document.createElement('canvas');
+  c.width=w;c.height=h;c.getContext('2d').drawImage(bm,0,0,w,h);let d;
+  for(;q>.3;q-=.1){d=c.toDataURL('image/jpeg',q);if(d.length<limit)break}
+  return{d,w,h};
+}
+async function addFiles(files){
+  const fl=[...files].filter(f=>f.type.startsWith('image/'));let ok=0,bad=0;
+  for(const f of fl){
+    note('Uploading '+(ok+bad+1)+' of '+fl.length+'…');
+    try{
+      const bm=await createImageBitmap(f),th=enc(bm,1000,.72,150000),fu=enc(bm,1600,.82,900000);
+      const ref=fs.collection('photos').doc(),b=fs.batch();
+      b.set(ref,{w:th.w,h:th.h,date:iso(new Date(f.lastModified||Date.now())),cap:'',thumb:th.d,t:Date.now()});
+      b.set(fs.collection('full').doc(ref.id),{data:fu.d});
+      await b.commit();ok++;
+    }catch(e){if(e.code==='permission-denied'){fail(e);return}bad++}
+  }
+  note(bad?ok+' added, '+bad+' could not be added.':'Added '+ok+' photo'+(ok>1?'s':'')+'.');
+}
+
+function render(){
+  const asc=view==='story',s=[...photos].sort((a,b)=>asc?a.date.localeCompare(b.date)||a.t-b.t:b.date.localeCompare(a.date)||b.t-a.t);list=s;
+  $('#meta').textContent=photos.length?photos.length+' frame'+(photos.length>1?'s':'')+' · since '+nice(photos.map(p=>p.date).sort()[0]):'No frames yet';
+  if(!photos.length){$('#main').innerHTML='<div class="empty"><h2 class="glow">Nothing here yet.</h2><p>'+(user?'Add the first photos.':'Sign in to add the first photos.')+'</p></div>';return}
+  const groups=[];s.forEach(p=>{const k=p.date.slice(0,7);let g=groups[groups.length-1];if(!g||g.k!==k){g={k,items:[]};groups.push(g)}g.items.push(p)});
+  $('#main').innerHTML=groups.map(g=>{
+    const [y,m]=g.k.split('-');
+    const body=asc?g.items.map(p=>`<article><div class="fr"><img data-id="${p.id}" src="${p.thumb}" alt="${esc(p.cap||'Photo from '+nice(p.date))}" width="${p.w}" height="${p.h}" onload="this.classList.add('ok')"></div><div class="cap"><time>${nice(p.date)}</time>${p.cap?`<p>${esc(p.cap)}</p>`:''}</div></article>`).join('')
+      :'<div class="mas">'+g.items.map(p=>`<figure tabindex="0" data-id="${p.id}"><img src="${p.thumb}" alt="${esc(p.cap||'Photo from '+nice(p.date))}" width="${p.w}" height="${p.h}" onload="this.classList.add('ok')"><figcaption>${esc(p.cap||nice(p.date))}</figcaption></figure>`).join('')+'</div>';
+    return `<section><h2><span>${MON[+m-1]}</span> ${y}</h2>${body}</section>`}).join('');
+}
+function ui(){$('#add').hidden=!user;$('#auth').textContent=user?'Sign out':'Sign in'}
+
+/* Lightbox */
+function open(id){
+  const p=list.find(x=>x.id===id);if(!p)return;curId=id;const o=!!user;
+  $('#big').src=fullCache[id]||p.thumb;$('#big').alt=p.cap||'';
+  $('#cap').value=p.cap||'';$('#cap').readOnly=!o;$('#cap').placeholder=o?'Write a caption…':'';$('#cap').style.display=(!o&&!p.cap)?'none':'';
+  $('#dt').value=p.date;$('#dt').disabled=!o;$('#del').hidden=!o;$('#del').textContent='Delete';
+  $('#lb').hidden=false;document.body.style.overflow='hidden';
+  if(!fullCache[id])fs.collection('full').doc(id).get().then(s=>{if(s.exists){fullCache[id]=s.data().data;if(curId===id)$('#big').src=fullCache[id]}}).catch(()=>{});
+}
+function shut(){$('#lb').hidden=true;document.body.style.overflow='';curId=null}
+const step=n=>{const i=list.findIndex(x=>x.id===curId);if(i>=0&&list.length)open(list[(i+n+list.length)%list.length].id)};
+$('#main').addEventListener('click',e=>{const t=e.target.closest('[data-id]');if(t)open(t.dataset.id)});
+$('#main').addEventListener('keydown',e=>{if(e.key==='Enter'){const t=e.target.closest('[data-id]');if(t)open(t.dataset.id)}});
+$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);$('#close').onclick=shut;
+$('#cap').onchange=e=>{if(user&&curId)fs.collection('photos').doc(curId).update({cap:e.target.value.trim()}).catch(fail)};
+$('#dt').onchange=e=>{if(user&&curId&&e.target.value)fs.collection('photos').doc(curId).update({date:e.target.value}).catch(fail)};
+let armed=false;
+$('#del').onclick=()=>{
+  if(!armed){armed=true;$('#del').textContent='Really delete?';setTimeout(()=>{armed=false;$('#del').textContent='Delete'},3000);return}
+  armed=false;const id=curId,b=fs.batch();b.delete(fs.collection('photos').doc(id));b.delete(fs.collection('full').doc(id));
+  b.commit().then(()=>{delete fullCache[id];shut()}).catch(fail);
+};
+document.addEventListener('keydown',e=>{if($('#lb').hidden||e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1);if(e.key==='Escape')shut()});
+
+/* Sign in (only for the people allowed to add photos) */
+$('#auth').onclick=()=>{if(user){auth.signOut();return}$('#ae').textContent='';$('#ad').hidden=false;$('#em').focus()};
+$('#ac').onclick=()=>$('#ad').hidden=true;
+const login=()=>{$('#ae').textContent='';auth.signInWithEmailAndPassword($('#em').value.trim(),$('#pw').value).then(()=>{$('#ad').hidden=true;$('#pw').value=''}).catch(()=>$('#ae').textContent='Wrong email or password.')};
+$('#ago').onclick=login;$('#pw').onkeydown=e=>{if(e.key==='Enter')login()};
+auth.onAuthStateChanged(u=>{user=u;ui();render();if(!$('#lb').hidden&&curId)open(curId)});
+
+/* Add photos, view toggle, drag and drop */
+$('#add').onclick=()=>$('#f').click();
+$('#f').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{view=b.dataset.v;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b));render();window.scrollTo(0,0)});
+addEventListener('dragenter',e=>{if(!user)return;e.preventDefault();dragN++;$('#drop').hidden=false});
+addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;$('#drop').hidden=true}});
+addEventListener('dragover',e=>{if(user)e.preventDefault()});
+addEventListener('drop',e=>{if(!user)return;e.preventDefault();dragN=0;$('#drop').hidden=true;addFiles(e.dataTransfer.files)});
+
+/* Live shared gallery: everyone sees the same photos, updated as they change */
+fs.collection('photos').onSnapshot(snap=>{
+  photos=snap.docs.map(d=>({id:d.id,...d.data()}));render();
+  if(!$('#lb').hidden&&!photos.some(p=>p.id===curId))shut();
+},()=>{note('Could not load the gallery. Check your connection.');render()});
+</script>
+</body>
+</html>
